@@ -1,56 +1,287 @@
-Build a full-screen hero section for a data-security SaaS landing page called "securify" using React + TypeScript + Tailwind CSS, with a looping fullscreen background video, a floating pill-shaped navbar, and large staggered typography.
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>能源魔方 · 设备信息一码直达</title>
+<style>
+  :root{
+    --bg:#04070e;
+    --cyan:#22d3ee;
+    --blue:#4f7cff;
+    --text:#e6f1ff;
+    --muted:#8ea3bf;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
 
-Fonts & Global Styles
+  /* ========== 背景层 ========== */
+  .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+  .bg-svg{position:absolute;inset:0;width:100%;height:100%;}
+  .bg-grid{
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(34,211,238,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,211,238,.07) 1px, transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 40%, #000 25%, transparent 100%);
+    -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 40%, #000 25%, transparent 100%);
+  }
+  .bg-glow{
+    position:absolute;left:50%;top:34%;width:1200px;height:1200px;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle, rgba(34,211,238,.16) 0%, rgba(79,124,255,.10) 35%, transparent 70%);
+    animation:breathe 8s ease-in-out infinite;
+  }
+  @keyframes breathe{0%,100%{opacity:.7;}50%{opacity:1;}}
+  .scanline{
+    position:absolute;left:0;right:0;height:140px;top:-140px;
+    background:linear-gradient(180deg, transparent, rgba(34,211,238,.07), transparent);
+    animation:scan 9s linear infinite;
+  }
+  @keyframes scan{0%{top:-160px;}100%{top:100%;}}
+  .bg-vignette{
+    position:absolute;inset:0;
+    background:radial-gradient(ellipse at 50% 45%, transparent 25%, rgba(4,7,14,.72) 78%, #04070e 100%);
+  }
 
-Load Google font "Readex Pro" weights 300, 400, 500, 600, 700.
-Set body font-family: 'Readex Pro', system-ui, -apple-system, sans-serif;, background #000, color #fff, antialiased.
-Make html, body, #root height 100%.
-Add a .hero-title class with letter-spacing: -0.04em; line-height: 0.95;.
-Section container
+  /* ========== 页面层 ========== */
+  .page{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;}
 
-A <section> with classes: relative h-screen w-full overflow-hidden bg-black.
-Background video
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px clamp(20px,5vw,56px);
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.05em;}
+  .brand svg{width:32px;height:32px;filter:drop-shadow(0 0 10px rgba(34,211,238,.5));}
+  .brand span{font-size:16px;}
 
-<video> with className="absolute inset-0 w-full h-full object-cover", autoPlay loop muted playsInline, and src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260418_063509_7d167302-4fd4-480b-8260-18ab572333d4.mp4".
-Navbar (absolute, z-20, px-6 md:px-10 pt-6, top-0 left-0 right-0)
+  .status{
+    display:flex;align-items:center;gap:8px;
+    font-size:12px;color:var(--muted);
+    border:1px solid rgba(34,211,238,.25);
+    padding:6px 14px;border-radius:999px;
+    background:rgba(34,211,238,.05);
+    letter-spacing:.08em;
+  }
+  .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--cyan);
+    box-shadow:0 0 8px var(--cyan);
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.25;}}
 
-A <nav> with flex items-center justify-between gap-4.
-Left pill: flex items-center gap-2 bg-neutral-900/90 backdrop-blur rounded-full pl-4 pr-6 py-3 containing:
-A custom white SVG logo (viewBox 0 0 256 256, class h-5 w-5) with path: M 128 192 L 128 256 L 64.5 256 L 32 223 L 0 192 L 0 128 L 64 128 Z M 256 192 L 256 256 L 192.5 256 L 160 223 L 128 192 L 128 128 L 192 128 Z M 128 64 L 128 128 L 64.5 128 L 32 95 L 0 64 L 0 0 L 64 0 Z M 256 64 L 256 128 L 192.5 128 L 160 95 L 128 64 L 128 0 L 192 0 Z filled #ffffff.
-Brand text "securify" (text-white text-sm font-normal tracking-tight).
-Center pill (hidden on mobile): hidden md:flex items-center gap-1 bg-neutral-900/90 backdrop-blur rounded-full px-3 py-2 with four anchor links: "platform", "solutions", "company", "support" — each text-neutral-300 hover:text-white transition-colors text-sm px-5 py-2 rounded-full.
-Right button: "get started" — bg-white text-black text-sm font-normal rounded-full px-6 py-3 hover:bg-neutral-200 transition-colors.
-Foreground content wrapper: relative h-full w-full (rendered after Navbar, above the video).
+  .hero{
+    flex:1;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+    padding:40px clamp(20px,5vw,56px) 80px;
+  }
 
-Three giant staggered headline words (each an <h1> with class hero-title absolute text-white font-medium text-[14vw] md:text-[13vw]):
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:8px 18px;border-radius:999px;
+    font-size:13px;color:#9fe8ff;letter-spacing:.1em;
+    border:1px solid rgba(34,211,238,.3);
+    background:rgba(34,211,238,.07);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    margin-bottom:30px;
+  }
 
-"protect" — left-4 md:left-10 top-[18%]
-"your" — right-4 md:right-10 top-[38%]
-"data" — left-[18%] md:left-[28%] top-[58%]
-All lowercase.
+  .hero h1{
+    font-size:clamp(44px,10vw,108px);
+    font-weight:800;
+    letter-spacing:.08em;
+    line-height:1.08;
+    background:linear-gradient(180deg,#ffffff 8%, #8be9ff 55%, #4f7cff 100%);
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;
+    filter:drop-shadow(0 0 34px rgba(34,211,238,.35));
+  }
 
-Description paragraph (absolute, left-6 md:left-10 top-[46%], max-w-[240px] text-[15px] leading-snug text-white/90):
+  .en{
+    margin-top:16px;
+    font-size:clamp(11px,2vw,14px);
+    letter-spacing:.55em;
+    color:rgba(142,163,191,.75);
+    text-transform:uppercase;
+  }
 
-"we can guarding your data with utmost care, empowering you with privacy everywhere"
+  .desc{
+    margin-top:28px;
+    max-width:560px;
+    font-size:clamp(14px,2.2vw,17px);
+    color:var(--muted);
+    line-height:1.85;
+  }
 
-Stat block — top-right (absolute right-6 md:right-24 top-[14%]):
+  .actions{
+    display:flex;gap:16px;margin-top:46px;
+    flex-wrap:wrap;justify-content:center;
+  }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:172px;padding:16px 34px;
+    font-size:15px;font-weight:600;letter-spacing:.08em;
+    border-radius:12px;text-decoration:none;cursor:pointer;
+    transition:all .25s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn-primary{
+    color:#04121a;
+    background:linear-gradient(135deg,#7ef0ff,#22d3ee 45%,#4f7cff);
+    box-shadow:0 0 0 1px rgba(126,240,255,.55), 0 8px 30px rgba(34,211,238,.35);
+  }
+  .btn-primary:hover{
+    transform:translateY(-2px);
+    box-shadow:0 0 0 1px rgba(126,240,255,.9), 0 14px 40px rgba(34,211,238,.5);
+  }
+  .btn-ghost{
+    color:#bfe9ff;
+    border:1px solid rgba(34,211,238,.35);
+    background:rgba(34,211,238,.06);
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+  }
+  .btn-ghost:hover{
+    transform:translateY(-2px);
+    border-color:rgba(34,211,238,.8);
+    background:rgba(34,211,238,.14);
+  }
 
-Row: flex items-center gap-3 justify-end — a diagonal divider (hidden md:block h-px w-24 bg-white/40 rotate-[20deg]) then number "+65k" (text-4xl md:text-5xl font-medium tracking-tight).
-Sublabel: "startups use" (text-xs md:text-sm text-white/70 mt-1 text-right).
-Bottom gradient overlay: pointer-events-none absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-b from-transparent to-black.
+  .foot{
+    padding:22px clamp(20px,5vw,56px);
+    text-align:center;
+    font-size:12px;
+    color:rgba(142,163,191,.6);
+    letter-spacing:.06em;
+  }
 
-Stat block — bottom-left (absolute left-6 md:left-20 bottom-20 md:bottom-24):
+  @media (max-width:560px){
+    .status{display:none;}
+    .actions{width:100%;flex-direction:column;}
+    .btn{width:100%;}
+    .hero{padding-bottom:56px;}
+  }
+</style>
+</head>
+<body>
 
-Row: number "+1.5b" then divider hidden md:block h-px w-24 bg-white/40 rotate-[-20deg].
-Sublabel: "gb data was protected" (text-xs md:text-sm text-white/70 mt-1).
-Stat block — bottom-right (absolute right-6 md:right-20 bottom-16 md:bottom-20):
+  <!-- 背景 -->
+  <div class="bg" aria-hidden="true">
+    <svg class="bg-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="panelFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#22d3ee" stop-opacity=".16"/>
+          <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="cabFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#4f7cff" stop-opacity=".22"/>
+          <stop offset="100%" stop-color="#4f7cff" stop-opacity=".02"/>
+        </linearGradient>
+      </defs>
 
-Row: diagonal divider rotate-[-20deg] then "+300k".
-Sublabel: "downloads" (right-aligned, text-white/70).
-Notes
+      <!-- 输电铁塔 -->
+      <g stroke="#22d3ee" stroke-opacity=".30" stroke-width="2" fill="none" stroke-linejoin="round">
+        <path d="M250 880 L330 300 L410 880"/>
+        <path d="M298 880 L330 640 L362 880"/>
+        <path d="M286 640 L374 640"/>
+        <path d="M272 740 L388 740"/>
+        <path d="M300 520 L360 520"/>
+        <path d="M286 640 L374 740 M374 640 L286 740" stroke-opacity=".18"/>
+        <path d="M300 520 L360 640 M360 520 L300 640" stroke-opacity=".18"/>
+        <path d="M258 360 L402 360"/>
+        <path d="M276 440 L384 440"/>
+        <path d="M250 880 L410 880"/>
+      </g>
 
-All text is lowercase.
-Navbar pills use bg-neutral-900/90 backdrop-blur.
-Only transitions: hover:text-white on nav links, hover:bg-neutral-200 on the button.
-No purple/indigo anywhere; palette is pure black, white, neutral-900, and white opacity variants (white/40, white/70, white/90).
-Responsive: mobile hides nav links and diagonal dividers; typography scales via vw units.
+      <!-- 风机（远景） -->
+      <g transform="translate(880 250)" stroke="#22d3ee" stroke-opacity=".20" stroke-width="2.5" stroke-linecap="round" fill="none">
+        <path d="M0 0 V360"/>
+        <path d="M0 0 L0 -100"/>
+        <path d="M0 0 L87 50"/>
+        <path d="M0 0 L-87 50"/>
+        <circle cx="0" cy="0" r="5" fill="#22d3ee" fill-opacity=".25" stroke="none"/>
+      </g>
+
+      <!-- 光伏阵列 -->
+      <g transform="translate(560 690) skewX(-22)" fill="url(#panelFill)" stroke="#22d3ee" stroke-opacity=".26" stroke-width="1.6">
+        <rect x="0" y="0" width="200" height="72" rx="4"/>
+        <rect x="0" y="86" width="200" height="72" rx="4"/>
+        <path d="M50 0 V72 M100 0 V72 M150 0 V72 M0 36 H200" stroke-opacity=".14"/>
+        <path d="M50 86 V158 M100 86 V158 M150 86 V158 M0 122 H200" stroke-opacity=".14"/>
+      </g>
+
+      <!-- 储能柜阵列 -->
+      <g transform="translate(1080 600)">
+        <g fill="url(#cabFill)" stroke="#22d3ee" stroke-opacity=".28" stroke-width="1.6">
+          <rect x="0" y="0" width="110" height="250" rx="8"/>
+          <rect x="130" y="0" width="110" height="250" rx="8"/>
+          <rect x="260" y="0" width="110" height="250" rx="8"/>
+        </g>
+        <g fill="#22d3ee" fill-opacity=".8">
+          <circle cx="24" cy="28" r="4"/>
+          <circle cx="154" cy="28" r="4"/>
+          <circle cx="284" cy="28" r="4"/>
+        </g>
+        <g stroke="#22d3ee" stroke-opacity=".14" stroke-width="1">
+          <path d="M0 70 H110 M0 150 H110 M0 200 H110"/>
+          <path d="M130 70 H240 M130 150 H240 M130 200 H240"/>
+          <path d="M260 70 H370 M260 150 H370 M260 200 H370"/>
+        </g>
+      </g>
+    </svg>
+
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
+    <div class="scanline"></div>
+    <div class="bg-vignette"></div>
+  </div>
+
+  <!-- 页面 -->
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <polygon points="32,6 58,20 32,34 6,20" fill="#22d3ee" fill-opacity=".9"/>
+          <polygon points="6,20 32,34 32,58 6,44" fill="#22d3ee" fill-opacity=".45"/>
+          <polygon points="58,20 32,34 32,58 58,44" fill="#4f7cff" fill-opacity=".62"/>
+        </svg>
+        <span>能源魔方</span>
+      </div>
+      <div class="status"><i class="dot"></i>设备信息平台</div>
+    </header>
+
+    <main class="hero">
+      <div class="badge">扫码即见 · 设备全生命周期信息</div>
+      <h1>能源魔方</h1>
+      <p class="en">Energy Cube</p>
+      <p class="desc">扫描设备二维码，即可查看出厂时间、设备型号、规格参数等完整信息。</p>
+
+      <div class="actions">
+        <a class="btn btn-primary" href="#">项目介绍</a>
+        <a class="btn btn-ghost" href="#">加入我们</a>
+      </div>
+    </main>
+
+    <footer class="foot">© 2026 能源魔方 · 设备信息一码直达</footer>
+  </div>
+
+  <script>
+    // 暂时阻止 # 链接跳转，后续接入真实页面时删掉即可
+    document.querySelectorAll('a[href="#"]').forEach(a => {
+      a.addEventListener('click', e => e.preventDefault());
+    });
+  </script>
+
+</body>
+</html>
