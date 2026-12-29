@@ -526,4 +526,6 @@
 </script>
 </body>
 </html>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+
 ```
